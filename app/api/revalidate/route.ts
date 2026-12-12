@@ -21,9 +21,14 @@ export async function GET(request: NextRequest) {
 
     const notionToken = requireEnv('NOTION_TOKEN');
     const notionClient = new NotionClient(notionToken, new Logger('error'));
-    const pageIds = await notionClient.getPageIdsFromDatabase(
-      requireEnv('NOTION_DB_ID')
-    );
+    // Work and Projects both hold images. Writing has none.
+    const pageIds = (
+      await Promise.all(
+        [requireEnv('NOTION_DB_ID'), requireEnv('NOTION_PROJECTS_DB_ID')].map(
+          (id) => notionClient.getPageIdsFromDatabase(id)
+        )
+      )
+    ).flat();
 
     for (const pageId of pageIds) {
       await uploadNotionImagesToCloudinary({
