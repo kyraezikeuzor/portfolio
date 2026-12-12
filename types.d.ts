@@ -132,6 +132,7 @@ export type PortfolioCategory =
   | 'social'
   | 'writing'
   | 'press'
+  | 'features'
   | 'position'
   | 'award'
   | 'certification'

@@ -184,6 +184,8 @@ export class Portfolio {
             datePublished: parsedPage.startDate,
           });
           break;
+        // Notion calls this Type "Features". "Press" is its old name.
+        case 'features':
         case 'press':
           this.data.press.push({
             id: parsedPage.id,
