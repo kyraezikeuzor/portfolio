@@ -181,8 +181,14 @@ export type NotionDatabaseProperties = {
   Timeline: Extract<PageObjectResponse['properties'][string], { type: 'date' }>;
   Files: Extract<PageObjectResponse['properties'][string], { type: 'files' }>;
   // Projects and Writing databases
-  Share: Extract<PageObjectResponse['properties'][string], { type: 'checkbox' }>;
-  Venue: Extract<PageObjectResponse['properties'][string], { type: 'rich_text' }>;
+  Share: Extract<
+    PageObjectResponse['properties'][string],
+    { type: 'checkbox' }
+  >;
+  Venue: Extract<
+    PageObjectResponse['properties'][string],
+    { type: 'rich_text' }
+  >;
   Published: Extract<
     PageObjectResponse['properties'][string],
     { type: 'date' }
