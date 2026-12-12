@@ -485,9 +485,12 @@ export default async function uploadNotionImagesToCloudinary({
 }
 
 async function uploadAllNotionImagesToCloudinary() {
-  const databaseId = process.env.NOTION_DB_ID;
-  if (!databaseId) {
-    throw new Error('NOTION_DB_ID environment variable is required');
+  // Work and Projects both hold images. Writing has none.
+  const databaseIds = [process.env.NOTION_DB_ID, process.env.NOTION_PROJECTS_DB_ID];
+  if (databaseIds.some((id) => !id)) {
+    throw new Error(
+      'NOTION_DB_ID and NOTION_PROJECTS_DB_ID environment variables are required'
+    );
   }
 
   try {
@@ -497,7 +500,11 @@ async function uploadAllNotionImagesToCloudinary() {
       process.env.NOTION_TOKEN || '',
       new Logger(syncLogLevel)
     );
-    const pageIds = await notionClient.getPageIdsFromDatabase(databaseId);
+    const pageIds = (
+      await Promise.all(
+        databaseIds.map((id) => notionClient.getPageIdsFromDatabase(id as string))
+      )
+    ).flat();
 
 
     for (const pageId of pageIds) {

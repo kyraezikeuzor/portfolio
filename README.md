@@ -35,6 +35,8 @@ Create a `.env.local` file in the root directory with the following variables:
 # Notion Configuration
 NOTION_TOKEN=your_notion_integration_token
 NOTION_DB_ID=your_notion_database_id
+NOTION_PROJECTS_DB_ID=your_projects_database_id
+NOTION_WRITING_DB_ID=your_writing_database_id
 
 # Cloudinary Configuration
 CLOUDINARY_URL=cloudinary://api_key:api_secret@cloud_name
@@ -63,6 +65,7 @@ UPLOAD_EXTERNALS_NOT_ON_CLOUDINARY=0
 3. The database ID is the long string between the workspace name and the `?` in the URL
    - Example: `https://www.notion.so/workspace/DATABASE_ID?v=...`
    - Copy `DATABASE_ID` and use it as `NOTION_DB_ID`
+4. Do the same for the Projects and Writing databases, as `NOTION_PROJECTS_DB_ID` and `NOTION_WRITING_DB_ID`. A row shows on the site only when its Share box is checked.
 
 #### Getting Your Cloudinary URL
 

@@ -25,6 +25,8 @@ function richTextToPlainText(description: PortfolioPage['desc']) {
 export class Portfolio {
   private connector: NotionClient;
   private databaseId: string;
+  private projectsDatabaseId: string;
+  private writingDatabaseId: string;
   private data: PortfolioDatabase;
   private log: Logger;
 
@@ -34,6 +36,8 @@ export class Portfolio {
     );
     this.connector = new NotionClient(requireEnv('NOTION_TOKEN'), this.log);
     this.databaseId = requireEnv('NOTION_DB_ID');
+    this.projectsDatabaseId = requireEnv('NOTION_PROJECTS_DB_ID');
+    this.writingDatabaseId = requireEnv('NOTION_WRITING_DB_ID');
     this.data = {
       about: { id: '', desc: [] },
       headline: { id: '', desc: [] },
@@ -79,14 +83,14 @@ export class Portfolio {
         underline: line.annotations.underline,
         code: line.annotations.code,
       })),
-      group: properties.Group?.rich_text
+      group: (properties.Group ?? properties.Venue)?.rich_text
         .map((line) => line.plain_text)
         .join(''),
       type: properties.Type?.select?.name,
       link: properties.Link?.url || '',
-      published: properties.Publish?.checkbox || false,
-      startDate: properties.Timeline?.date?.start || '',
-      endDate: properties.Timeline?.date?.end || '',
+      published: (properties.Publish ?? properties.Share)?.checkbox || false,
+      startDate: (properties.Timeline ?? properties.Published)?.date?.start || '',
+      endDate: (properties.Timeline ?? properties.Published)?.date?.end || '',
       files: properties.Files?.files.map((file) => ({
         name: file.name || '',
         url: 'external' in file ? file.external.url : file.file.url,
@@ -248,14 +252,37 @@ export class Portfolio {
     });
   }
 
-  async getPortfolio(): Promise<PortfolioDatabase> {
+  // Projects and Writing are their own databases. Every row is one type, and
+  // the Share checkbox decides whether it appears on the site.
+  private async getTypedPages(
+    databaseId: string,
+    type: 'Project' | 'Writing',
+    sortProperty: 'Timeline' | 'Published'
+  ): Promise<PortfolioPage[]> {
     const response = await this.connector.getPagesFromDatabase(
-      this.databaseId,
-      'Timeline',
+      databaseId,
+      sortProperty as keyof NotionDatabaseProperties,
       'descending'
     );
+    return response.map((page) => ({ ...this.processDatabasePage(page), type }));
+  }
 
-    this.categorizePages(response.map((page) => this.processDatabasePage(page)));
+  async getPortfolio(): Promise<PortfolioDatabase> {
+    const [work, projects, writing] = await Promise.all([
+      this.connector.getPagesFromDatabase(
+        this.databaseId,
+        'Timeline',
+        'descending'
+      ),
+      this.getTypedPages(this.projectsDatabaseId, 'Project', 'Timeline'),
+      this.getTypedPages(this.writingDatabaseId, 'Writing', 'Published'),
+    ]);
+
+    this.categorizePages([
+      ...work.map((page) => this.processDatabasePage(page)),
+      ...projects,
+      ...writing,
+    ]);
 
     return this.data;
   }
