@@ -56,7 +56,7 @@ export const resumeData: ResumeStaticData = {
     school: 'Columbia University',
     location: 'New York, NY',
     degree: 'Bachelor of Arts in Computer Science & Biology',
-    graduation: 'Expected May 2028',
+    graduation: 'Expected May 2029',
     activities: [
       'ColorStack',
       'Science Review',
@@ -67,7 +67,7 @@ export const resumeData: ResumeStaticData = {
       'Data Structures & Algorithms',
       'Linear Algebra & Probability',
     ],
-    gpa: '3.6/4.0',
+    gpa: '3.61/4.0',
   },
   awards: [
     'NCWIT Jane Street Visit Day (1/40)',
