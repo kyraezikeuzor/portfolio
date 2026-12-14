@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
 
   try {
     // Revalidate every route, not just the home page — /projects,
-    // /projects/[slug], /resume.pdf and /writing.xml cache independently
+    // /projects/[slug] and /writing.xml cache independently
     revalidateTag('portfolio');
     revalidatePath('/', 'layout');
 
