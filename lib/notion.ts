@@ -9,6 +9,28 @@ import { BLOCK_TYPE_IMAGE } from '@/lib/constants';
 import Logger from '@/lib/logger';
 import { NotionDatabaseProperties } from '@/types';
 
+const MAX_RETRIES = 5;
+
+// Notion allows about three requests per second. Builds and the image uploader
+// can burst past that, so wait and retry on 429 instead of failing the deploy.
+async function fetchWithRetry(
+  input: Parameters<typeof fetch>[0],
+  init?: Parameters<typeof fetch>[1]
+): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(input, init);
+    if (response.status !== 429 || attempt >= MAX_RETRIES) {
+      return response;
+    }
+    const retryAfter = Number(response.headers.get('retry-after'));
+    const waitMs =
+      Number.isFinite(retryAfter) && retryAfter > 0
+        ? retryAfter * 1000
+        : 1000 * 2 ** attempt;
+    await new Promise((resolve) => setTimeout(resolve, waitMs));
+  }
+}
+
 export default class NotionClient {
   private client: Client;
   log: Logger;
@@ -16,6 +38,7 @@ export default class NotionClient {
   constructor(auth: string, log: Logger) {
     this.client = new Client({
       auth,
+      fetch: fetchWithRetry,
       // The SDK dumps every request/response at DEBUG, so opt in explicitly
       logLevel:
         process.env.NOTION_LOG_LEVEL === 'debug'
